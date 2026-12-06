@@ -1,0 +1,18 @@
+flowchart LR
+    S1(["Step 1: train many<br/>small models<br/>(varied N and D)"])
+    S2["Step 2: measure<br/>test loss"]
+    S3["Step 3: fit<br/>L(N, D)"]
+    S4["Step 4: extrapolate to<br/>a large budget C"]
+    S5(["Step 5: choose N and D<br/>for the big run"])
+
+    S1 --> S2
+    S2 --> S3
+    S3 == "same formula, bigger C" ==> S4
+    S4 --> S5
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    class S1 input
+    class S2,S3,S4 process
+    class S5 output

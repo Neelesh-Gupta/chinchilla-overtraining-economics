@@ -1,0 +1,60 @@
+== part 1
+numpy 2.3.3 | scipy 1.16.2 | matplotlib 3.10.8
+
+== part 2
+ C (FLOPs) |  Epoch N*        D*   D/N | Hoffmann D/N
+     1e+21 |  2.78e+09  6.00e+10  21.6 |         50.1
+     1e+22 |  9.05e+09  1.84e+11  20.4 |         62.6
+     1e+23 |  2.94e+10  5.66e+11  19.2 |         78.2
+     1e+24 |  9.59e+10  1.74e+12  18.1 |         97.7
+     1e+25 |  3.12e+11  5.34e+12  17.1 |        122.1
+
+== part 3
+Target loss L0 = 2.0349  (Chinchilla-optimal at C=1e23: N=2.94e+10, D=5.66e+11)
+   D_inf |        N*     D_tr*     D/N |     LHS 1+D_inf/3D
+   0e+00 |  2.94e+10  5.66e+11      19 |   1.000      1.000
+   1e+10 |  2.92e+10  5.71e+11      20 |   1.006      1.006
+   1e+11 |  2.74e+10  6.10e+11      22 |   1.055      1.055
+   1e+12 |  1.97e+10  9.07e+11      46 |   1.367      1.367
+   1e+13 |  1.14e+10  2.43e+12     214 |   2.373      2.373
+   1e+14 |  7.47e+09  9.48e+12    1269 |   4.518      4.518
+   1e+15 |  5.82e+09  4.38e+13    7511 |   8.619      8.619
+D_inf = 0 reproduces cell 2: N* matches closed form -> True
+
+== part 4
+ratio 10 @ D_inf  ==  ratio 1 @ 10*D_inf : [True, True, True]
+D_inf = 1e13, c =    1: N* = 1.14e+10, D_tr*/N* = 214
+D_inf = 1e13, c =    5: N* = 8.30e+09, D_tr*/N* = 739
+D_inf = 1e13, c =   10: N* = 7.47e+09, D_tr*/N* = 1,269
+
+== part 5
+Chinchilla-optimal: N = 29.4B, D = 0.57T, train = 1.00e+23 FLOPs
+    N    D_tr    D/N  train x | breakeven tokens | days @ 1e9 / 1e10 / 1e11 tok/day
+   6B  34.31T   5718    12.35 |         4.84e+12 |   4,841      484       48
+   8B   7.08T    884     3.40 |         1.12e+12 |   1,117      112       11
+  10B   3.37T    337     2.02 |         5.26e+11 |     526       53        5
+  14B   1.56T    112     1.31 |         2.03e+11 |     203       20        2
+  20B   0.89T     44     1.06 |         6.79e+10 |      68        7        1
+
+== part 6
+    1x24GB: fits N <=   10.0B
+    1x80GB: fits N <=   33.3B
+ 2x80GB TP: fits N <=   66.7B
+ 4x80GB TP: fits N <=  133.3B
+ 8x80GB TP: fits N <=  266.7B
+
+== part 7
+8B @ 15T: D/N = 1,875 (~94x Chinchilla), loss = 2.0249
+  optimal if lifetime serving D_inf ~ 1.9e+14 tokens  (c_inf/c_tr = 1)
+  optimal if lifetime serving D_inf ~ 3.8e+13 tokens  (c_inf/c_tr = 5)
+  optimal if lifetime serving D_inf ~ 1.9e+13 tokens  (c_inf/c_tr = 10)
+Chinchilla model with same loss: 33.8B on 0.64T (training FLOPs 5.5x cheaper, serving 4.2x pricier per token)
+Unique pool 5T, repeated:  epochs -> effective tokens -> loss of an 8B model
+    1 epochs (    5T seen) ->   5.0T effective (100%) -> loss 2.0405
+    2 epochs (   10T seen) ->   9.8T effective ( 98%) -> loss 2.0301
+    3 epochs (   15T seen) ->  14.4T effective ( 96%) -> loss 2.0254
+    4 epochs (   20T seen) ->  18.6T effective ( 93%) -> loss 2.0225
+    8 epochs (   40T seen) ->  33.1T effective ( 83%) -> loss 2.0169
+   16 epochs (   80T seen) ->  52.9T effective ( 66%) -> loss 2.0132
+   32 epochs (  160T seen) ->  71.7T effective ( 45%) -> loss 2.0111
+  ceiling: 82T effective tokens no matter how many epochs

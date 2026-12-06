@@ -1,0 +1,45 @@
+flowchart TB
+    L0(["target loss L₀"])
+    DINF(["lifetime served tokens D_inf"])
+    CR(["cost ratio c_inf / c_tr<br/>(MFU gap, KV cache)"])
+
+    subgraph COST["Lifecycle cost"]
+        TRAIN["training<br/>c_tr·6·N·D_tr"]
+        SERVE["serving<br/>c_inf·2·N·D_inf"]
+        TOTAL{{"total cost<br/>(minimize)"}}
+    end
+
+    subgraph CON["Constraint"]
+        LOSS["L = E + A/N^α + B/D_tr^β = L₀"]
+    end
+
+    OUT(["optimal N*, D_tr*<br/>balance = 1 + c·D_inf/(3·D_tr)"])
+
+    subgraph LIM["Real-world limits"]
+        VRAM["VRAM tiers<br/>N snaps below 10B / 33B / 67B"]
+        DATA["data repetition<br/>D' ≤ U·(1 + R*)"]
+        QUANT["quantization fragility<br/>PTQ loss grows with D/N"]
+    end
+
+    L0 --> LOSS
+    CR --> TRAIN
+    CR --> SERVE
+    DINF --> SERVE
+    TRAIN --> TOTAL
+    SERVE --> TOTAL
+    LOSS -- "on the iso-loss curve" --> TOTAL
+    TOTAL ==> OUT
+    OUT -. "then check" .-> VRAM
+    OUT -.-> DATA
+    OUT -.-> QUANT
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef decision fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef storage fill:#fff4e6,stroke:#e67700,color:#1a1a1a
+    class L0,DINF,CR input
+    class TRAIN,SERVE,LOSS process
+    class TOTAL decision
+    class OUT output
+    class VRAM,DATA,QUANT storage
